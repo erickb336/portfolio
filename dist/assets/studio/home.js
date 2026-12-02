@@ -10,8 +10,8 @@ fetch('/api/github/contributions').then(r=>r.ok?r:fetch('/assets/studio/contribu
  }
  const calendar=document.querySelector('#contribution-calendar');const months=document.querySelector('#calendar-months');let lastMonth=-1;
  days.forEach((d,index)=>{
- const date=new Date(d.date+'T12:00:00Z');const cell=document.createElement('span');cell.dataset.level=d.level;
+ const date=new Date(d.date+'T12:00:00Z');const cell=document.createElement('a');cell.dataset.level=d.level;cell.href='https://github.com/erickb336?tab=overview&from='+d.date+'&to='+d.date;
  cell.title=d.count+' contributions on '+d.date;cell.setAttribute('aria-label',cell.title);calendar.append(cell);
  if(index%7===0){const label=document.createElement('span');const m=date.getUTCMonth();if(m!==lastMonth){if(index!==0||date.getUTCDate()<15)label.textContent=date.toLocaleString('en-US',{month:'short',timeZone:'UTC'});lastMonth=m}months.append(label)}
  });
-}).catch(()=>{document.querySelector('#snapshot').textContent='Calendar unavailable';});
+}).catch(()=>{document.querySelector('#snapshot').textContent='Calendar unavailable — view GitHub profile';});

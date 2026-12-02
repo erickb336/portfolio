@@ -162,6 +162,10 @@ if (section) {
     }
     showSlide(0);
     article.append(media);
+    const link = node('a', 'View on Strava ↗');
+    link.href = `https://www.strava.com/activities/${activity.id}`;
+    link.target = '_blank'; link.rel = 'noopener noreferrer';
+    article.append(link);
     return article;
   }
   async function load() {
@@ -173,10 +177,12 @@ if (section) {
       const data = await response.json();
       if (!data.connected) { section.hidden = true; clearMaps(); list.replaceChildren(); return; }
       section.hidden = false;
-      profile.hidden = true;
+      if (/^https:\/\/www\.strava\.com\/athletes\/\d+$/.test(data.profileUrl)) {
+        profile.href = data.profileUrl; profile.hidden = false;
+      }
       const activities = (data.activities || []).filter(item => /^\d+$/.test(item.id) && typeof item.name === 'string' &&
         typeof item.sport === 'string' && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(item.sport)).slice(0, 6);
-      status.textContent = data.unavailable ? 'Activity updates are temporarily unavailable.' : activities.length ? '' : 'No public activities to share yet.';
+      status.textContent = data.unavailable ? 'Activity updates are temporarily unavailable. Visit my Strava profile for the latest.' : activities.length ? '' : 'No public activities to share yet.';
       const signature = JSON.stringify(activities);
       if (list.dataset.ids === signature) return;
       list.dataset.ids = signature;
