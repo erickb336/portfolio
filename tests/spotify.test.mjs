@@ -8,7 +8,7 @@ function setup(t){let time=0,calls=0,entry;const oldFetch=globalThis.fetch,oldCa
  t.after(()=>{globalThis.fetch=oldFetch;globalThis.caches=oldCaches;});return {calls:()=>calls,advance:n=>time+=n};}
 const req=(suffix='',method='GET')=>new Request('https://erickbenitez.com/api/spotify'+suffix,{method,headers:{'Cache-Control':'no-cache',Authorization:'Bearer CALLER_INPUT'}});
 test('5-second server cache ignores query/cache-busting headers and refreshes at expiry',async t=>{
- const f=setup(t);let r=await spotify(req(),env);assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'public, max-age=5');assert.equal((await r.json()).profileUrl,env.SPOTIFY_PROFILE_URL);
+ const f=setup(t);let r=await spotify(req(),env);assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'public, max-age=5');assert.equal((await r.json()).profileUrl,null);
  for(let i=0;i<100;i++)assert.equal((await spotify(req('?nonce='+i),env)).status,200);
  assert.equal(f.calls(),2,'one token request and one playback request for 101 visitors');
  f.advance(4999);await spotify(req(),env);assert.equal(f.calls(),2);
@@ -63,7 +63,7 @@ test('playback rate limit does not trigger an extra recently-played request', as
 test('no current playback returns idle without requesting listening history', async t => {
   setup(t); let calls=0;
   globalThis.fetch=async url=>{calls++;if(String(url).includes('/api/token'))return Response.json({access_token:'DO_NOT_LEAK_ACCESS'});assert.ok(String(url).includes('currently-playing'));return new Response(null,{status:204});};
-  for(let i=0;i<10;i++){const response=await spotify(req(),env);assert.equal(response.status,200);assert.deepEqual(await response.json(),{isPlaying:false,profileUrl:env.SPOTIFY_PROFILE_URL});}
+  for(let i=0;i<10;i++){const response=await spotify(req(),env);assert.equal(response.status,200);assert.deepEqual(await response.json(),{isPlaying:false,profileUrl:null});}
   assert.equal(calls,2);
 });
 

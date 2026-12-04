@@ -175,10 +175,8 @@ async function feed(env, ctx) {
   await refresh;
   const row = await stateRow(env);
   if (!row) return reply({connected: false, activities: []});
-  const auth = await unseal(env, row.encrypted);
   const stale = row.synced_at < now() - 3600;
-  return reply({connected: true, activities: stale ? [] : JSON.parse(row.feed), unavailable: stale,
-    profileUrl: `https://www.strava.com/athletes/${auth.athleteId}`});
+  return reply({connected: true, activities: stale ? [] : JSON.parse(row.feed), unavailable: stale});
 }
 function html(body, status = 200, cookie = null) {
   const headers = {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',

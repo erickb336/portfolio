@@ -95,7 +95,7 @@ export async function spotify(request, env) {
     status = response.status;
     retryAfter = Number(response.headers.get('Retry-After')) || 5;
     body = await response.json();
-    if (response.ok && env.SPOTIFY_PROFILE_URL) body.profileUrl = env.SPOTIFY_PROFILE_URL;
+
   } catch {
     status = 503;
     body = {error: 'temporarily_unavailable'};

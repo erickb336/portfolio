@@ -21,7 +21,8 @@ test('renders new API activities without embed codes, refreshes edits, and clear
   assert.equal(card.children[1].textContent,'Evening Weight Training');
   assert.match(card.children[2].textContent,/6:16 PM/);
   assert.equal(card.children[3].children[0].children[1].textContent,'34m 9s');
-  assert.equal(card.children.at(-1).href,'https://www.strava.com/activities/20401166942');
+  assert.equal(card.children.some(child => child.tag === 'a'), false);
+  assert.equal(profile.href, undefined);
   assert.deepEqual(calls,['/api/strava']);
   assert.equal(body.children[0].tag,'dialog');
   data.activities[0].name='<script>not executable</script>';
